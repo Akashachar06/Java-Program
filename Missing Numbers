@@ -1,0 +1,82 @@
+import java.io.*;
+import java.math.*;
+import java.security.*;
+import java.text.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import java.util.regex.*;
+import java.util.stream.*;
+import static java.util.stream.Collectors.joining; // Fixed missing dot
+import static java.util.stream.Collectors.toList;
+
+class Result {
+
+    /*
+     * The logic: 
+     * 1. Count frequencies in the original list (brr).
+     * 2. Subtract frequencies based on the shorter list (arr).
+     * 3. Any number with a remaining count > 0 is missing.
+     */
+    public static List<Integer> missingNumbers(List<Integer> arr, List<Integer> brr) {
+        // TreeMap keeps keys sorted automatically, which satisfies the problem requirements.
+        Map<Integer, Integer> counts = new TreeMap<>();
+
+        // Count occurrences in the original full list
+        for (Integer num : brr) {
+            counts.put(num, counts.getOrDefault(num, 0) + 1);
+        }
+
+        // Decrement occurrences for the items present in the missing list
+        for (Integer num : arr) {
+            if (counts.containsKey(num)) {
+                counts.put(num, counts.get(num) - 1);
+            }
+        }
+
+        List<Integer> missing = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> entry : counts.entrySet()) {
+            // If the count is still > 0, it means it didn't appear enough in 'arr'
+            if (entry.getValue() > 0) {
+                missing.add(entry.getKey());
+            }
+        }
+
+        return missing;
+    }
+}
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in));
+        
+        // Use standard out if OUTPUT_PATH isn't set (common in local testing)
+        String outputPath = System.getenv("OUTPUT_PATH");
+        BufferedWriter bufferedWriter = new BufferedWriter(outputPath != null ? 
+            new FileWriter(outputPath) : new OutputStreamWriter(System.out));
+
+        int n = Integer.parseInt(bufferedReader.readLine().trim());
+
+        List<Integer> arr = Stream.of(bufferedReader.readLine().replaceAll("\\s+$", "").split(" "))
+            .map(Integer::parseInt)
+            .collect(toList());
+
+        int m = Integer.parseInt(bufferedReader.readLine().trim());
+
+        List<Integer> brr = Stream.of(bufferedReader.readLine().replaceAll("\\s+$", "").split(" "))
+            .map(Integer::parseInt)
+            .collect(toList());
+
+        List<Integer> result = Result.missingNumbers(arr, brr);
+
+        bufferedWriter.write(
+            result.stream()
+                .map(Object::toString)
+                .collect(joining(" "))
+            + "\n"
+        );
+
+        bufferedReader.close();
+        bufferedWriter.close();
+    }
+}
